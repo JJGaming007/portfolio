@@ -198,19 +198,22 @@ $('#lReport').onclick=()=>{
 fillLangs();renderL();
 
 /* trailer modal */
-const modal=$('#modal'),mVideo=$('#mVideo'),mTitle=$('#mTitle'),mYt=$('#mYt');let lastFocus=null;
-function openModal(yt,title){
+const modal=$('#modal'),mVideo=$('#mVideo'),mTitle=$('#mTitle'),mYt=$('#mYt'),mImg=$('#mImg'),mImgEl=$('#mImgEl');let lastFocus=null;
+function openModal(yt,title,img){
   lastFocus=document.activeElement;modal.hidden=false;lenis&&lenis.stop();document.body.style.overflow='hidden';
-  mTitle.textContent=title;mYt.href=`https://www.youtube.com/watch?v=${yt}`;
-  mVideo.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>`;
+  mTitle.textContent=title;
+  const isImg=!!img;mImg.hidden=!isImg;mVideo.hidden=isImg;
+  if(isImg){mYt.href=img;mYt.textContent='Open full size';mImgEl.src=img;mImgEl.alt=title;mVideo.innerHTML=''}
+  else{mYt.href=`https://www.youtube.com/watch?v=${yt}`;mYt.textContent='Open on YouTube';
+    mVideo.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>`}
   if(anim)G.fromTo('.m-box',{y:40,opacity:0},{y:0,opacity:1,duration:.5,ease:'power3.out'});
   $('.m-x').focus();
 }
-function closeModal(){modal.hidden=true;mVideo.innerHTML='';lenis&&lenis.start();document.body.style.overflow='';lastFocus&&lastFocus.focus()}
+function closeModal(){modal.hidden=true;mVideo.innerHTML='';mImgEl.removeAttribute('src');lenis&&lenis.start();document.body.style.overflow='';lastFocus&&lastFocus.focus()}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]')){closeModal();return}
-  const t=e.target.closest('[data-yt]');if(!t||t.closest('.modal'))return;
-  e.preventDefault();openModal(t.dataset.yt,t.dataset.title);
+  const t=e.target.closest('[data-yt],[data-img]');if(!t||t.closest('.modal'))return;
+  e.preventDefault();openModal(t.dataset.yt,t.dataset.title,t.dataset.img);
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});
 $$('.gcard[data-yt]').forEach(c=>{c.tabIndex=0;c.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===c)c.click()})});
