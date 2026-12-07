@@ -110,19 +110,19 @@ let data=SAMPLE,lang='de';
 const ph=s=>(s.match(/\{[\w.]*\}|%(\d+\$)?[sdif@]/g)||[]).sort();
 const tagsOf=s=>(s.match(/<\/?[a-z][\w-]*|\[\/?[a-z]+/gi)||[]).map(t=>t.toLowerCase()).sort();
 function check(src,tr){
-  if(!tr||!tr.trim())return[['bad','Missing translation']];
+  if(!tr||!tr.trim())return[['bad','Missing translation','missing']];
   const out=[],a=ph(src),b=ph(tr);
-  if(a.join()!==b.join())out.push(['bad',`Placeholder: expects ${a.join(' ')||'none'}, found ${b.join(' ')||'none'}`]);
+  if(a.join()!==b.join())out.push(['bad',`Placeholder: expects ${a.join(' ')||'none'}, found ${b.join(' ')||'none'}`,'placeholder']);
   const ta=tagsOf(src),tb=tagsOf(tr);
-  if(ta.join()!==tb.join())out.push(['bad','Markup tags differ from source']);
-  if(tr.trim()===src.trim()&&/[a-z]{3}/i.test(src))out.push(['warn','Same as source, maybe untranslated']);
+  if(ta.join()!==tb.join())out.push(['bad','Markup tags differ from source','markup']);
+  if(tr.trim()===src.trim()&&/[a-z]{3}/i.test(src))out.push(['warn','Same as source, maybe untranslated','untranslated']);
   const ls=src.length,lt=tr.length;
-  if(lt>ls*1.5&&lt-ls>10)out.push(['warn',`${Math.round((lt/ls-1)*100)}% longer than source, check for UI overflow`]);
-  if(/^\s|\s$/.test(tr))out.push(['warn','Leading or trailing space']);
-  if(/ {2,}/.test(tr))out.push(['warn','Double space']);
-  if((src.match(/\n/g)||[]).length!==(tr.match(/\n/g)||[]).length)out.push(['warn','Line breaks differ']);
-  const end=s=>/[.!?…:。！？]$/.test(s.trim());if(end(src)!==end(tr))out.push(['warn','Ending punctuation differs']);
-  return out.length?out:[['good','Pass']];
+  if(lt>ls*1.5&&lt-ls>10)out.push(['warn',`${Math.round((lt/ls-1)*100)}% longer than source, check for UI overflow`,'length']);
+  if(/^\s|\s$/.test(tr))out.push(['warn','Leading or trailing space','spacing']);
+  if(/ {2,}/.test(tr))out.push(['warn','Double space','spacing']);
+  if((src.match(/\n/g)||[]).length!==(tr.match(/\n/g)||[]).length)out.push(['warn','Line breaks differ','linebreak']);
+  const end=s=>/[.!?…:。！？]$/.test(s.trim());if(end(src)!==end(tr))out.push(['warn','Ending punctuation differs','punctuation']);
+  return out.length?out:[['good','Pass','pass']];
 }
 /* file parsing */
 function parseCSV(text){
@@ -151,25 +151,53 @@ function fromJSON(text){
   if(!rows.length||!L.size)throw new Error('Could not find strings. Use {"key": {"en": "…", "de": "…"}}.');
   return{langs:[...L],rows};
 }
-const lt=$('#lTable'),lSel=$('#lLang'),lOnly=$('#lOnly');
+const lt=$('#lTable'),lTabs=$('#lTabs'),lDash=$('#lDash');
 const LIMIT=300;
+const TYPES={missing:'Missing',placeholder:'Placeholders',markup:'Markup',untranslated:'Untranslated',length:'Length',spacing:'Spacing',linebreak:'Line breaks',punctuation:'Punctuation'};
+const SEV={bad:'Error',warn:'Warning',good:'Pass'};
+let filter={status:'all',type:null};
 const tags=r=>r.map(([k,m])=>`<span class="tag ${k}">${esc(m)}</span>`).join('');
-function fillLangs(){lSel.innerHTML=data.langs.map(l=>`<option value="${esc(l)}">${esc(langName(l))}</option>`).join('');lang=data.langs[0];lSel.value=lang}
+const worst=r=>r.some(x=>x[0]==='bad')?'bad':r.some(x=>x[0]==='warn')?'warn':'good';
+const mark=s=>esc(s).replace(/\{[\w.]*\}|%(\d+\$)?[sdif@]|&lt;\/?[a-z][\w-]*(?:\s[^&]*?)?&gt;|\[\/?[a-z]+(?:=[^\]]*)?\]/gi,m=>`<mark>${m}</mark>`);
+function stats(l){
+  const s={bad:0,warn:0,good:0,types:{},total:data.rows.length};
+  data.rows.forEach(r=>{const res=check(r.src,r.tr[l]??'');s[worst(res)]++;res.forEach(x=>{if(x[2]!=='pass')s.types[x[2]]=(s.types[x[2]]||0)+1})});
+  return s;
+}
+function renderTabs(){
+  lTabs.innerHTML=data.langs.map(l=>{const s=stats(l);const n=s.bad+s.warn;const st=s.bad?'bad':s.warn?'warn':'good';
+    return `<button role="tab" type="button" data-l="${esc(l)}" aria-selected="${l===lang}"><span>${esc(langName(l))}</span><i class="cnt ${st}" aria-label="${n?n+' strings with issues':'no issues'}">${n||'✓'}</i></button>`}).join('');
+}
+function renderDash(){
+  const s=stats(lang),T=s.total||1,pct=Math.round(s.good/T*100);
+  const seg=(k,label)=>s[k]?`<button type="button" class="seg ${k}${filter.status===k?' on':''}" data-status="${k}" data-n="${s[k]}" title="${s[k]} ${label}"><span>${s[k]}</span></button>`:'';
+  lDash.innerHTML=`<div class="lhealth"><b>${pct}<small>%</small></b><span>${s.good} of ${s.total} strings clean</span></div>
+    <div class="lmeter"><div class="lbar" role="group" aria-label="Strings by result">${seg('bad','with errors')}${seg('warn','with warnings')}${seg('good','clean')}</div>
+    <div class="llegend">${s.bad?`<span class="bad">${s.bad} with errors</span>`:''}${s.warn?`<span class="warn">${s.warn} with warnings</span>`:''}${s.good?`<span class="good">${s.good} clean</span>`:''}</div></div>
+    <div class="lfilters" role="group" aria-label="Filter by issue"><button type="button" class="fchip${!filter.type&&filter.status==='all'?' on':''}" data-reset>All ${s.total}</button>${Object.keys(TYPES).filter(t=>s.types[t]).map(t=>`<button type="button" class="fchip${filter.type===t?' on':''}" data-type="${t}">${TYPES[t]} <b>${s.types[t]}</b></button>`).join('')}</div>`;
+  $$('.seg',lDash).forEach(b=>b.style.flexGrow=b.dataset.n);
+}
 function renderL(){
-  const rows=data.rows.map((r,i)=>({r,i,res:check(r.src,r.tr[lang]??'')}));
-  const shown=(lOnly.checked?rows.filter(x=>x.res[0][0]!=='good'):rows).slice(0,LIMIT);
-  lt.innerHTML=shown.map(({r,i,res})=>`<div class="lrow" data-i="${i}"><div class="src"><span class="key">${esc(r.key)}</span>${esc(r.src)}</div><div class="tr" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="${esc(r.key)} translation">${esc(r.tr[lang]??'')}</div><div class="res">${tags(res)}</div></div>`).join('')
-    +(rows.length>LIMIT&&!lOnly.checked?`<p class="small">Showing ${LIMIT} of ${rows.length} strings. The summary and the report cover all of them.</p>`:'');
-  $$('.tr',lt).forEach(d=>{if(d.contentEditable!=='plaintext-only')d.contentEditable='true';d.addEventListener('input',()=>{const row=d.closest('.lrow');const r=data.rows[+row.dataset.i];r.tr[lang]=d.textContent;row.querySelector('.res').innerHTML=tags(check(r.src,r.tr[lang]));summary()})});
-  summary();
+  renderTabs();renderDash();
+  let rows=data.rows.map((r,i)=>({r,i,res:check(r.src,r.tr[lang]??'')}));
+  if(filter.status!=='all')rows=rows.filter(x=>worst(x.res)===filter.status);
+  if(filter.type)rows=rows.filter(x=>x.res.some(y=>y[2]===filter.type));
+  const all=rows.length;rows=rows.slice(0,LIMIT);
+  lt.innerHTML=(rows.length?rows.map(({r,i,res})=>`<div class="lrow s-${worst(res)}" data-i="${i}"><div class="src"><span class="key">${esc(r.key)}</span><span class="stext">${mark(r.src)}</span></div><div class="tr" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="${esc(r.key)} translation">${esc(r.tr[lang]??'')}</div><div class="res">${tags(res)}</div></div>`).join('')
+    :`<p class="lempty">No strings match this filter.</p>`)
+    +(all>LIMIT?`<p class="small">Showing ${LIMIT} of ${all} strings. The summary and the report cover all of them.</p>`:'');
+  $$('.tr',lt).forEach(d=>{if(d.contentEditable!=='plaintext-only')d.contentEditable='true';d.addEventListener('input',()=>{const row=d.closest('.lrow');const r=data.rows[+row.dataset.i];r.tr[lang]=d.textContent;const res=check(r.src,r.tr[lang]);row.className=`lrow s-${worst(res)}`;row.querySelector('.res').innerHTML=tags(res);renderTabs();renderDash()})});
 }
-function summary(){
-  let bad=0,warn=0,good=0;
-  data.rows.forEach(r=>check(r.src,r.tr[lang]??'').forEach(([k])=>k==='bad'?bad++:k==='warn'?warn++:good++));
-  $('#lSum').innerHTML=`<div class="bad"><b>${bad}</b><span>${bad===1?'error':'errors'}</span></div><div class="warn"><b>${warn}</b><span>${warn===1?'warning':'warnings'}</span></div><div class="good"><b>${good}</b><span>pass</span></div>`;
-}
-lSel.onchange=()=>{lang=lSel.value;renderL()};
-lOnly.onchange=renderL;
+function fillLangs(){lang=data.langs[0];filter={status:'all',type:null}}
+lTabs.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lang=b.dataset.l;filter={status:'all',type:null};renderL();lTabs.querySelector(`[data-l="${CSS.escape(lang)}"]`)?.focus()});
+lTabs.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;const bs=$$('[data-l]',lTabs);const i=bs.findIndex(b=>b.dataset.l===lang);bs[(i+d+bs.length)%bs.length].click()});
+lDash.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if('reset' in b.dataset)filter={status:'all',type:null};
+  else if(b.dataset.status)filter={status:filter.status===b.dataset.status?'all':b.dataset.status,type:null};
+  else if(b.dataset.type)filter={status:'all',type:filter.type===b.dataset.type?null:b.dataset.type};
+  renderL();
+});
 async function loadFile(file){
   if(!file)return;
   if(file.size>5e6){toast('That file is over 5 MB. Try a smaller export.');return}

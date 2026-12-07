@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=42">
+<link rel="stylesheet" href="css/style.css?v=43">
 </head>
 <body>
 
@@ -224,18 +224,21 @@
       <h3>Localization checker</h3>
       <p>Checks localization data for missing translations, broken placeholders and markup, untranslated text, strings likely to overflow the UI, and spacing and punctuation slips, before an update ships in several languages.</p>
       <p class="bnote">Load your own strings as CSV or JSON, or edit a translation below. The checks run in your browser; the file is never uploaded.</p>
-      <div class="l10n-sum" id="lSum" aria-live="polite"></div>
+      <ul class="lchecks">
+        <li><b>Errors</b> missing text, broken placeholders, mismatched markup</li>
+        <li><b>Warnings</b> untranslated text, UI overflow risk, spacing, line breaks, punctuation</li>
+      </ul>
     </div>
     <div class="l10n" id="lDrop">
-      <div class="l10n-bar">
-        <label for="lLang">Language</label>
-        <select id="lLang"></select>
-        <label class="lchk"><input type="checkbox" id="lOnly"> Only rows with issues</label>
+      <div class="l10n-top">
+        <div class="ltabs" id="lTabs" role="tablist" aria-label="Language"></div>
         <span class="l10n-act">
           <label class="chip" for="lFile">Load file</label><input type="file" id="lFile" accept=".csv,.json,text/csv,application/json" hidden>
           <button class="chip" id="lReport" type="button">Download report</button>
         </span>
       </div>
+      <div class="l10n-dash" id="lDash" aria-live="polite"></div>
+      <div class="lhead" aria-hidden="true"><span>Key and source</span><span>Translation (editable)</span><span>Checks</span></div>
       <div class="ltable" id="lTable"></div>
       <p class="small" id="lSrc">Sample strings written for this demo. CSV: <code>key,source,de,fr</code> with a header row. JSON: <code>{"key": {"en": "…", "de": "…"}}</code>. Drop a file anywhere on this panel.</p>
     </div>
@@ -277,6 +280,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/main.js?v=42"></script>
+<script src="js/main.js?v=43"></script>
 </body>
 </html>
