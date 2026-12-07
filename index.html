@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=43">
+<link rel="stylesheet" href="css/style.css?v=44">
 </head>
 <body>
 
@@ -223,24 +223,30 @@
     <div class="btext">
       <h3>Localization checker</h3>
       <p>Checks localization data for missing translations, broken placeholders and markup, untranslated text, strings likely to overflow the UI, and spacing and punctuation slips, before an update ships in several languages.</p>
-      <p class="bnote">Load your own strings as CSV or JSON, or edit a translation below. The checks run in your browser; the file is never uploaded.</p>
+      <p class="bnote">Open your own strings file (CSV or JSON) or click a translation to edit it. Safe problems like spacing, swapped placeholders and unclosed tags can be fixed in one click; the rest are left for a translator. Everything runs in your browser and nothing is uploaded.</p>
+      <p class="bnote small-note">CSV: <code>key,source,de,fr</code> with a header row. JSON: <code>{"key": {"en": "…", "de": "…"}}</code>.</p>
       <ul class="lchecks">
         <li><b>Errors</b> missing text, broken placeholders, mismatched markup</li>
         <li><b>Warnings</b> untranslated text, UI overflow risk, spacing, line breaks, punctuation</li>
       </ul>
     </div>
     <div class="l10n" id="lDrop">
-      <div class="l10n-top">
+      <div class="lx-bar"><b>l10n-check</b><span id="lName">sample-strings.csv</span></div>
+      <div class="lx-tools">
         <div class="ltabs" id="lTabs" role="tablist" aria-label="Language"></div>
-        <span class="l10n-act">
-          <label class="chip" for="lFile">Load file</label><input type="file" id="lFile" accept=".csv,.json,text/csv,application/json" hidden>
-          <button class="chip" id="lReport" type="button">Download report</button>
+        <label class="lx-show">Show <select id="lShow" aria-label="Filter strings"></select></label>
+        <span class="lx-act">
+          <button type="button" id="lFixAll">Fix safe issues</button>
+          <button type="button" id="lRevert" disabled>Revert</button>
+          <label for="lFile">Open file…</label><input type="file" id="lFile" accept=".csv,.json,text/csv,application/json" hidden>
+          <button type="button" id="lReport">Export CSV</button>
         </span>
       </div>
-      <div class="l10n-dash" id="lDash" aria-live="polite"></div>
-      <div class="lhead" aria-hidden="true"><span>Key and source</span><span>Translation (editable)</span><span>Checks</span></div>
-      <div class="ltable" id="lTable"></div>
-      <p class="small" id="lSrc">Sample strings written for this demo. CSV: <code>key,source,de,fr</code> with a header row. JSON: <code>{"key": {"en": "…", "de": "…"}}</code>. Drop a file anywhere on this panel.</p>
+      <div class="lgrid" role="table" aria-label="Strings and check results">
+        <div class="lhead" role="row"><span role="columnheader">#</span><span role="columnheader">Key / source</span><span role="columnheader">Translation</span><span role="columnheader" title="Translation length / source length">Chars</span><span role="columnheader">Issues</span></div>
+        <div class="ltable" id="lTable"></div>
+      </div>
+      <div class="lx-status" id="lStatus" aria-live="polite"></div>
     </div>
   </div>
 </section>
@@ -280,6 +286,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/main.js?v=43"></script>
+<script src="js/main.js?v=44"></script>
 </body>
 </html>
