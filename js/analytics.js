@@ -4,7 +4,7 @@
    2. Microsoft Clarity (optional, free): session recordings, heatmaps, scroll maps, rage clicks.
       Create a project at https://clarity.microsoft.com, then paste its project ID below. Empty = Clarity off. */
 (() => {
-  const CLARITY_ID = '';
+  const CLARITY_ID = 'zpvkxhnkjk';
 
   const host = location.hostname;
   if (host === 'localhost' || host === '127.0.0.1' || location.protocol === 'file:') return;
