@@ -1,8 +1,8 @@
 /* Offline support. Pages: network first, cached copy when offline. Files: cache first, refreshed in the background. */
-const VERSION = 'v44';
+const VERSION = 'v45';
 const CACHE = 'jj-' + VERSION;
 const CORE = [
-  '/', '/index.html', '/css/style.css?v=44', '/js/main.js?v=44', '/manifest.webmanifest', '/icons/icon.svg',
+  '/', '/index.html', '/css/style.css?v=45', '/js/main.js?v=45', '/manifest.webmanifest', '/icons/icon.svg',
   '/assets/games/OZAJ_zAEZZw-1280.webp', '/assets/games/SEpQK_WnWtU-1280.webp', '/assets/games/PCM3T_C_7pQ-1280.webp',
   '/assets/games/wL1-ypWBDBI-1280.webp',
   'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js',
@@ -22,7 +22,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const same = url.origin === location.origin;
-  if (!same && !CACHEABLE.test(req.url)) return;            // YouTube and everything else: straight to network
+  if (!same && !CACHEABLE.test(req.url)) return;
+  if (same && url.pathname.startsWith('/_vercel/')) return; // analytics: never cache            // YouTube and everything else: straight to network
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('/', copy)); return res; })
       .catch(() => caches.match('/').then(r => r || caches.match('/index.html'))));
