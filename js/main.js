@@ -40,9 +40,9 @@ $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
 const navEl=$('.nav');const navState=()=>navEl.classList.toggle('solid',scrollY>innerHeight*.8);addEventListener('scroll',navState,{passive:true});navState();
 $('#yr').textContent=new Date().getFullYear();
 
-/* hero key art: slow crossfade */
+/* hero key art: slow crossfade (kept with reduced motion: a fade, no zoom) */
 const arts=$$('.hero-art img');let ai=0;arts[0].classList.add('on');
-if(!reduce)setInterval(()=>{arts[ai].classList.remove('on');ai=(ai+1)%arts.length;arts[ai].classList.add('on')},6000);
+setInterval(()=>{arts[ai].classList.remove('on');ai=(ai+1)%arts.length;arts[ai].classList.add('on')},6000);
 
 if(anim){
   /* intro */

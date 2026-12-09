@@ -322,4 +322,4 @@ select{font:600 15px var(--t);color:var(--bone);background:var(--ink3);border:1p
   a{color:#000}
 }
 
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}.hero-art img{transition:opacity 1.6s ease !important;transform:none !important}}
