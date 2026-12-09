@@ -77,8 +77,9 @@ if(anim){
 
   const mqs=$$('.marquee').map(m=>{const inner=$('.mq',m);inner.innerHTML+=inner.innerHTML;const dir=+m.dataset.dir;
     return G.fromTo(inner,{xPercent:dir<0?0:-50},{xPercent:dir<0?-50:0,duration:40,ease:'none',repeat:-1})});
-  let vel=0;ST.create({onUpdate:s=>{vel=G.utils.clamp(-5,5,s.getVelocity()/300)}});
-  G.ticker.add(()=>{vel*=.92;mqs.forEach(t=>t.timeScale(1+Math.abs(vel)))});
+  /* scroll speeds up the bands; ignore bad readings (iOS can report the same timestamp twice, giving NaN) so they never freeze */
+  let vel=0;ST.create({onUpdate:s=>{const v=s.getVelocity()/300;if(Number.isFinite(v))vel=G.utils.clamp(-5,5,v)}});
+  G.ticker.add(()=>{vel*=.92;if(!Number.isFinite(vel))vel=0;const k=1+Math.abs(vel);mqs.forEach(t=>t.timeScale(k))});
 
   $$('.tk-grid,.bproj,.c-row').forEach(p=>G.from(p.children,{y:50,opacity:0,stagger:.1,duration:.9,ease:'power3.out',scrollTrigger:{trigger:p,start:'top 82%'}}));
   addEventListener('load',()=>ST.refresh());
