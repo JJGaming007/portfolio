@@ -1,8 +1,8 @@
 /* Offline support. Pages: network first, cached copy when offline. Files: cache first, refreshed in the background. */
-const VERSION = 'v49';
+const VERSION = 'v50';
 const CACHE = 'jj-' + VERSION;
 const CORE = [
-  '/', '/index.html', '/css/style.css?v=49', '/js/main.js?v=49', '/manifest.webmanifest', '/icons/icon.svg',
+  '/', '/index.html', '/css/style.css?v=50', '/js/main.js?v=50', '/manifest.webmanifest', '/icons/icon.svg',
   '/assets/games/OZAJ_zAEZZw-1280.webp', '/assets/games/SEpQK_WnWtU-1280.webp', '/assets/games/PCM3T_C_7pQ-1280.webp',
   '/assets/games/wL1-ypWBDBI-1280.webp', '/assets/games/tlzbEjdZMmE-1280.webp',
   'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js',
