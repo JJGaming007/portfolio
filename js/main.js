@@ -284,7 +284,7 @@ document.addEventListener('click',e=>{
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});
 $$('.gcard[data-yt]').forEach(c=>{c.tabIndex=0;c.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===c)c.click()})});
 
-/* copy email */
+/* email: the link opens the visitor's mail app; the address is copied too, for anyone without one */
 $('#copyMail').onclick=async e=>{
   const m=e.currentTarget.dataset.mail;
   try{await navigator.clipboard.writeText(m);toast('Email address copied')}catch(err){toast(`Copy is blocked here. The address is ${esc(m)}`,6000)}

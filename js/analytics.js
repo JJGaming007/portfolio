@@ -41,7 +41,7 @@
     }
     if (el.dataset.img) return track('Certificate viewed', { title: clip(el.dataset.title) });
     if (el.dataset.yt) return track('Trailer played', { title: clip(el.dataset.title), where });
-    if (el.id === 'copyMail') return track('Email copied');
+    if (el.id === 'copyMail') return track('Email clicked');
     if (el.closest('#lDrop')) {
       const label = el.id === 'lFixAll' ? 'Fix safe issues' : el.id === 'lRevert' ? 'Revert' : el.id === 'lReport' ? 'Export CSV'
         : el.dataset.fix !== undefined ? 'Single fix' : el.dataset.l ? 'Language tab' : null;
