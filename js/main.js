@@ -18,8 +18,9 @@ function splitChars(el){
   return $$('.ch',el);
 }
 if(anim){
+  document.documentElement.classList.add('js');
   $$('.split').forEach(splitChars);
-  $$('.split-lines').forEach(el=>{const w=document.createElement('span');w.className='line';el.parentNode.insertBefore(w,el);w.appendChild(el);splitChars(el)});
+  $$('h2 .split-lines').forEach(el=>{const w=document.createElement('span');w.className='line';el.parentNode.insertBefore(w,el);w.appendChild(el);splitChars(el)});
   const rw=$('.reveal-words');rw.innerHTML=rw.textContent.trim().split(/\s+/).map(w=>`<span class="w">${esc(w)}</span>`).join(' ');
 }
 
@@ -33,55 +34,65 @@ if(anim&&window.Lenis){
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
   const id=a.getAttribute('href');const t=id==='#top'?document.body:$(id);if(!t)return;
   e.preventDefault();
-  if(lenis)lenis.scrollTo(id==='#top'?0:t,{duration:1.4});else (id==='#top'?scrollTo({top:0,behavior:'smooth'}):t.scrollIntoView({behavior:'smooth'}));
+  if(lenis)lenis.scrollTo(id==='#top'?0:t,{duration:1.6});else (id==='#top'?scrollTo({top:0,behavior:'smooth'}):t.scrollIntoView({behavior:'smooth'}));
 }));
-
-/* nav background after the hero */
-const navEl=$('.nav');const navState=()=>navEl.classList.toggle('solid',scrollY>innerHeight*.8);addEventListener('scroll',navState,{passive:true});navState();
 $('#yr').textContent=new Date().getFullYear();
 
+/* nav background after the hero */
+const navEl=$('.nav');const navSolid=()=>navEl.classList.toggle('solid',scrollY>innerHeight*.8);addEventListener('scroll',navSolid,{passive:true});navSolid();
+
 /* hero key art: slow crossfade (kept with reduced motion: a fade, no zoom) */
-const arts=$$('.hero-art img');let ai=0;arts[0].classList.add('on');
-setInterval(()=>{arts[ai].classList.remove('on');ai=(ai+1)%arts.length;arts[ai].classList.add('on')},6000);
+const arts=$$('.hero-art img');let ai=0;if(arts.length){arts[0].classList.add('on');
+setInterval(()=>{arts[ai].classList.remove('on');ai=(ai+1)%arts.length;arts[ai].classList.add('on')},6000);}
+
+/* nav: the pill under the link of the section you are in */
+const navLinks=$$('.links a'),ind=$('.links .ind');
+const navTargets=navLinks.map(a=>$(a.getAttribute('href')));
+let navOn=null;
+function navState(){
+  const mid=innerHeight*.5;let on=null;
+  navTargets.forEach((t,i)=>{if(!t)return;const r=t.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)on=navLinks[i]});
+  if(on===navOn)return;navOn=on;
+  navLinks.forEach(a=>a.toggleAttribute('aria-current',a===on));
+  if(!ind)return;
+  if(on){ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px';ind.style.opacity='1'}else ind.style.opacity='0';
+}
+addEventListener('scroll',navState,{passive:true});addEventListener('resize',()=>{navOn=null;navState()});navState();
+
+/* bubbles pop in when they come into view (and every time after) */
+if(anim&&'IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle('in',e.isIntersecting);if(e.isIntersecting&&window.jellyKick)window.jellyKick(.08)}),{rootMargin:'-8% 0px -8% 0px'});
+  $$('.bubble').forEach(b=>io.observe(b));
+}
 
 if(anim){
   /* intro */
-  G.timeline({delay:.15})
+  G.timeline({delay:.1})
     .from('.title .ch',{yPercent:115,duration:1.2,stagger:.05,ease:'expo.out'})
-    .from('.role,.hero-lede,.hero-btns,.nav',{opacity:0,y:20,duration:.9,stagger:.08,ease:'power3.out'},'-=.8')
+    .from('.role,.hero-lede,.jform,.jplan,.hero-btns,.nav',{opacity:0,y:20,duration:.9,stagger:.07,ease:'power3.out'},'-=.8')
     .from('.hero-art',{scale:1.12,duration:2.4,ease:'power2.out'},0);
-
-  G.to('#progress',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:.3}});
-  G.to('.hero-in',{y:-120,opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom 30%',scrub:true}});
+  G.to('.hero-in',{y:-100,opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom 25%',scrub:true}});
   G.to('.hero-art',{yPercent:18,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
 
-  G.to('.reveal-words .w',{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:'.reveal-words',start:'top 80%',end:'bottom 50%',scrub:true}});
+  G.to('.reveal-words .w',{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:'.reveal-words',start:'top 80%',end:'bottom 45%',scrub:true}});
   $$('.count').forEach(c=>{const o={v:0};c.textContent='0';ST.create({trigger:c,start:'top 90%',once:true,onEnter:()=>G.to(o,{v:+c.dataset.to,duration:1.6,ease:'power3.out',onUpdate:()=>c.textContent=Math.round(o.v)})})});
-  $$('h2 .split-lines').forEach(h=>G.from($$('.ch',h),{yPercent:110,duration:1,stagger:.03,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 85%'}}));
+  $$('h2 .split-lines').forEach(h=>G.from($$('.ch',h),{yPercent:110,duration:1,stagger:.03,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 88%'}}));
 
-  const mm=G.matchMedia();
-  mm.add('(min-width: 901px)',()=>{
-    const reel=$('#reel');const dist=()=>reel.scrollWidth-innerWidth;
-    const tween=G.to(reel,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.games',pin:true,start:'top top',end:()=>'+='+dist(),scrub:1,invalidateOnRefresh:true}});
-    $$('.gcard').forEach(card=>{
-      const img=$$('.gmedia > picture > img',card);
-      if(img.length)G.fromTo(img,{xPercent:-5,scale:1.15},{xPercent:5,scale:1.15,ease:'none',scrollTrigger:{trigger:card,containerAnimation:tween,start:'left right',end:'right left',scrub:true}});
-    });
-  });
-  mm.add('(max-width: 900px)',()=>{$$('.gcard').forEach(card=>G.from(card,{y:60,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:card,start:'top 88%'}}))});
-
-  const jy=$('#jYear'),jobs=$$('.job');
-  const pickYear=()=>{let y=jobs[0].dataset.year;jobs.forEach(j=>{if(j.getBoundingClientRect().top<innerHeight*.55)y=j.dataset.year});if(jy.textContent!==y){jy.textContent=y;G.fromTo(jy,{yPercent:30,opacity:0},{yPercent:0,opacity:1,duration:.5,ease:'power3.out',overwrite:true})}};
-  ST.create({trigger:'.j-list',start:'top bottom',end:'bottom top',onUpdate:pickYear,onRefresh:pickYear});
-  G.to('#jFill',{height:'100%',ease:'none',scrollTrigger:{trigger:'.j-list',start:'top 55%',end:'bottom 55%',scrub:true}});
+  /* each block of a scene springs up as it comes in */
+  $$('.copy').forEach(c=>{const kids=[...c.children].filter(k=>!k.matches('h2,.bubble'));
+    G.from(kids,{y:50,opacity:0,duration:.9,stagger:.07,ease:'back.out(1.4)',scrollTrigger:{trigger:c,start:'top 80%'}})});
+  $$('.tool,.stats div,.tkc').forEach(t=>G.from(t,{y:60,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:t,start:'top 90%'}}));
+  $$('.contact .c-lede,.contact .c-row,.contact .c-links').forEach(t=>G.from(t,{y:40,opacity:0,duration:.9,ease:'back.out(1.6)',scrollTrigger:{trigger:t,start:'top 92%'}}));
 
   const mqs=$$('.marquee').map(m=>{const inner=$('.mq',m);inner.innerHTML+=inner.innerHTML;const dir=+m.dataset.dir;
     return G.fromTo(inner,{xPercent:dir<0?0:-50},{xPercent:dir<0?-50:0,duration:40,ease:'none',repeat:-1})});
   /* scroll speeds up the bands; ignore bad readings (iOS can report the same timestamp twice, giving NaN) so they never freeze */
   let vel=0;ST.create({onUpdate:s=>{const v=s.getVelocity()/300;if(Number.isFinite(v))vel=G.utils.clamp(-5,5,v)}});
-  G.ticker.add(()=>{vel*=.92;if(!Number.isFinite(vel))vel=0;const k=1+Math.abs(vel);mqs.forEach(t=>t.timeScale(k))});
+  /* hovering a band slows it right down so a pill can be read */
+  const hov=mqs.map(()=>({v:1}));
+  $$('.marquee').forEach((m,i)=>{m.addEventListener('pointerenter',()=>G.to(hov[i],{v:.12,duration:.4}));m.addEventListener('pointerleave',()=>G.to(hov[i],{v:1,duration:.6}))});
+  G.ticker.add(()=>{vel*=.92;if(!Number.isFinite(vel))vel=0;const k=1+Math.abs(vel);mqs.forEach((t,i)=>t.timeScale(k*hov[i].v))});
 
-  $$('.tk-grid,.bproj,.c-row').forEach(p=>G.from(p.children,{y:50,opacity:0,stagger:.1,duration:.9,ease:'power3.out',scrollTrigger:{trigger:p,start:'top 82%'}}));
   addEventListener('load',()=>ST.refresh());
 }
 
@@ -282,7 +293,6 @@ document.addEventListener('click',e=>{
   e.preventDefault();openModal(t.dataset.yt,t.dataset.title,t.dataset.img);
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});
-$$('.gcard[data-yt]').forEach(c=>{c.tabIndex=0;c.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===c)c.click()})});
 
 /* email: the link opens the visitor's mail app; the address is copied too, for anyone without one */
 $('#copyMail').onclick=async e=>{

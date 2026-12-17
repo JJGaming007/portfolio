@@ -27,7 +27,7 @@
   window.track = track;
 
   const clip = s => (s || '').replace(/\s+/g, ' ').trim().slice(0, 80);
-  const sectionOf = el => el.closest('section[id]')?.id || (el.closest('.nav') ? 'nav' : el.closest('footer') ? 'footer' : el.closest('.modal') ? 'modal' : 'page');
+  const sectionOf = el => el.closest('main > [id]')?.id || (el.closest('.nav') ? 'nav' : el.closest('footer') ? 'footer' : el.closest('.modal') ? 'modal' : 'page');
 
   // Clicks: resume, certificates, trailers, outbound links, email copy, localization tool
   document.addEventListener('click', e => {
@@ -68,7 +68,7 @@
     const id = en.target.id;
     if (en.isIntersecting && !seen.has(id)) { seen.add(id); track('Section viewed', { section: id }); io.unobserve(en.target); }
   }), { rootMargin: '-45% 0px -45% 0px' });
-  const watch = () => document.querySelectorAll('main section[id]').forEach(s => io && io.observe(s));
+  const watch = () => document.querySelectorAll('main > [id]').forEach(s => io && io.observe(s));
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', watch) : watch();
 
   // Scroll depth milestones
