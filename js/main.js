@@ -80,8 +80,8 @@ if(anim){
 
   /* each block of a scene springs up as it comes in */
   $$('.copy').forEach(c=>{const kids=[...c.children].filter(k=>!k.matches('h2,.bubble'));
-    G.from(kids,{y:50,opacity:0,duration:.9,stagger:.07,ease:'back.out(1.4)',scrollTrigger:{trigger:c,start:'top 80%'}})});
-  $$('.tool,.stats div,.tkc').forEach(t=>G.from(t,{y:60,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:t,start:'top 90%'}}));
+    G.from(kids,{y:50,opacity:0,duration:.9,stagger:.07,ease:'back.out(1.4)',clearProps:'transform,opacity',scrollTrigger:{trigger:c,start:'top 80%'}})});
+  $$('.tool,.stats div,.tkc').forEach(t=>G.from(t,{y:60,opacity:0,duration:1,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:t,start:'top 90%'}}));
   $$('.contact .c-lede,.contact .c-row,.contact .c-links').forEach(t=>G.from(t,{y:40,opacity:0,duration:.9,ease:'back.out(1.6)',scrollTrigger:{trigger:t,start:'top 92%'}}));
 
   const mqs=$$('.marquee').map(m=>{const inner=$('.mq',m);inner.innerHTML+=inner.innerHTML;const dir=+m.dataset.dir;

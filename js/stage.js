@@ -75,7 +75,7 @@ window.jellyKick = kick;
 function setTheme(name) {
   if (name === curTheme) return; curTheme = name;
   const t = THEMES[name] || THEMES.night;
-  root.style.setProperty('--ink', t.ink); root.style.setProperty('--jelly', t.jelly); root.style.setProperty('--bg', t.bg);
+  root.style.setProperty('--jelly', t.jelly); root.style.setProperty('--bg', t.bg);
   const m = $('meta[name=theme-color]'); m && m.setAttribute('content', t.bg);
 }
 function floods(cx, cy) {
