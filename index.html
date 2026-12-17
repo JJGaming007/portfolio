@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jibin Jose · Game QA</title>
-<meta name="claude:search" content="A 3D WebGL career portfolio for a game QA engineer. Scrolling flies a camera through a dark world: his name built from knockable blocks, stats that assemble, floating screens with each game's key art, platforms an original robot jetpacks between (splitting into a team of eight), skill tiles to shove around, an app on a giant monitor, a globe of letters, and a block-built HELLO. Visitors can catch bugs crawling on the floor.">
+<meta name="claude:search" content="A dark, cinematic career portfolio for a game QA engineer. Key art fades behind a large name while a glowing molten-glass object rides down the page: it turns into an object for each game and job, floods each section's colour out from itself, splits into a team of eight testers, tilts toward the cursor and tears off bugs when pulled. Official trailers loop muted inside the game cards, original bugs crawl over the content for visitors to catch, headings squeeze under the cursor and experience bullets tick off like a test run. Visitors type a kind of game to see what he would test.">
 <meta name="description" content="Jibin Jose, Software QA Engineer for game testing and LiveOps. Indus Battle Royale / Prime Rush at SuperGaming, Merge Dragons! at GlobalStep.">
 <meta name="theme-color" content="#07070a">
 <meta name="color-scheme" content="dark">
@@ -22,201 +22,309 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" as="image" type="image/avif" imagesrcset="assets/games/OZAJ_zAEZZw-640.avif 640w, assets/games/OZAJ_zAEZZw-1280.avif 1280w" imagesizes="100vw" fetchpriority="high">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Jibin Jose","jobTitle":"Quality Analyst","description":"Software QA engineer for game testing and LiveOps","url":"https://jibin-jose-portfolio-dusky.vercel.app/","address":{"@type":"PostalAddress","addressLocality":"Pune","addressCountry":"IN"},"worksFor":{"@type":"Organization","name":"SuperGaming"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Christ College, Pune"},"knowsAbout":["Game testing","LiveOps QA","Regression testing","Mobile testing","JIRA","TestRail","Android Logcat","Android Studio","GameBench","Charles Proxy"],"sameAs":["https://www.linkedin.com/in/jibin-jose-6256341b6","https://github.com/JJGaming007"]}
 </script>
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
-<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=70">
+<link rel="stylesheet" href="css/style.css?v=63">
 </head>
 <body>
 
-<canvas id="world" aria-hidden="true"></canvas>
-<div class="loader" id="loader" aria-hidden="true"><span>Loading the test server</span><i><b id="loadBar"></b></i></div>
+<!-- the colour floods and the jelly live behind the page -->
+<div class="bg" id="bg" aria-hidden="true"></div>
+<div class="flood" id="flood" aria-hidden="true"></div>
+<canvas class="jelly" id="jelly" aria-hidden="true"></canvas>
+<div class="grab" id="grab" aria-hidden="true"></div>
 
 <header class="nav">
-  <a class="brand" href="#hero">Jibin Jose</a>
+  <a class="brand" href="#top">Jibin Jose</a>
   <nav class="links" aria-label="Sections">
+    <span class="ind" aria-hidden="true"></span>
     <a href="#games">Games</a>
     <a href="#journey">Experience</a>
     <a href="#toolkit">Skills</a>
     <a href="#built">Projects</a>
   </nav>
-  <button class="hud" id="hud" type="button" aria-label="Bug hunt score"><svg viewBox="0 0 44 30" aria-hidden="true"><ellipse cx="20" cy="16" rx="13" ry="9"/><circle cx="34" cy="15" r="5.5"/></svg><span id="hudN">0/10</span><span class="hud-l">bugs caught</span></button>
+  <button class="hud" id="hud" type="button" aria-label="Bug hunt score"><svg viewBox="0 0 44 30" aria-hidden="true"><ellipse cx="20" cy="16" rx="13" ry="9"/><circle cx="34" cy="15" r="5.5"/></svg><span id="hudN">0/12</span><span class="hud-l">bugs found</span></button>
   <a class="navcta" href="#contact">Contact</a>
 </header>
 
-<div class="track" aria-hidden="true"><i id="trackFill"></i></div>
+<button class="pausebtn" id="jpause" type="button" aria-pressed="false" aria-label="Pause the jelly"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-pause" d="M6 4h3v12H6zM11 4h3v12h-3z"/><path class="i-play" d="M6 3.5l11 6.5-11 6.5z"/></svg></button>
 
-<main>
+<main id="top">
 
-<section class="st hero" id="hero" data-st="hero">
-  <div class="panel center">
-    <p class="role">Software QA engineer · game testing and LiveOps</p>
-    <h1 class="sr">Jibin Jose</h1>
-    <p class="lede">Four years testing live mobile games on Android and iOS. Quality Analyst at SuperGaming on Indus Battle Royale, now Prime Rush. Before that, Test Engineer at GlobalStep on Merge Dragons!</p>
-    <div class="btns">
-      <a class="bigbtn" href="#games">Start the run</a>
-      <a class="ghostbtn" href="Jibin-Jose-Resume.pdf" download="Jibin-Jose-Resume.pdf">Download resume ↓</a>
+<!-- HERO -->
+<section class="hero" id="hero" data-theme="night">
+  <div class="hero-art" aria-hidden="true">
+  <div class="hero-art" aria-hidden="true">
+    <picture><source type="image/avif" srcset="assets/games/OZAJ_zAEZZw-640.avif 640w, assets/games/OZAJ_zAEZZw-1280.avif 1280w" sizes="100vw"><img src="assets/games/OZAJ_zAEZZw-1280.webp" srcset="assets/games/OZAJ_zAEZZw-640.webp 640w, assets/games/OZAJ_zAEZZw-1280.webp 1280w" sizes="100vw" width="1280" height="720" alt="" decoding="async" fetchpriority="high"></picture>
+    <picture><source type="image/avif" srcset="assets/games/SEpQK_WnWtU-640.avif 640w, assets/games/SEpQK_WnWtU-1280.avif 1280w" sizes="100vw"><img src="assets/games/SEpQK_WnWtU-1280.webp" srcset="assets/games/SEpQK_WnWtU-640.webp 640w, assets/games/SEpQK_WnWtU-1280.webp 1280w" sizes="100vw" width="1280" height="720" alt="" decoding="async" loading="lazy"></picture>
+    <picture><source type="image/avif" srcset="assets/games/PCM3T_C_7pQ-640.avif 640w, assets/games/PCM3T_C_7pQ-1280.avif 1280w" sizes="100vw"><img src="assets/games/PCM3T_C_7pQ-1280.webp" srcset="assets/games/PCM3T_C_7pQ-640.webp 640w, assets/games/PCM3T_C_7pQ-1280.webp 1280w" sizes="100vw" width="1280" height="720" alt="" decoding="async" loading="lazy"></picture>
+    <picture><source type="image/avif" srcset="assets/games/wL1-ypWBDBI-640.avif 640w, assets/games/wL1-ypWBDBI-1280.avif 1280w" sizes="100vw"><img src="assets/games/wL1-ypWBDBI-1280.webp" srcset="assets/games/wL1-ypWBDBI-640.webp 640w, assets/games/wL1-ypWBDBI-1280.webp 1280w" sizes="100vw" width="1280" height="720" alt="" decoding="async" loading="lazy"></picture>
+    <picture><source type="image/avif" srcset="assets/games/tlzbEjdZMmE-640.avif 640w, assets/games/tlzbEjdZMmE-1280.avif 1280w" sizes="100vw"><img src="assets/games/tlzbEjdZMmE-1280.webp" srcset="assets/games/tlzbEjdZMmE-640.webp 640w, assets/games/tlzbEjdZMmE-1280.webp 1280w" sizes="100vw" width="1280" height="720" alt="" decoding="async" loading="lazy"></picture>
+  </div>
+
+  </div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="stage hero-stage">
+    <div class="bigword" id="bigword" aria-hidden="true"><span>T</span><span>E</span><span>S</span><span>T</span><span>E</span><span>R</span></div>
+    <div class="anchor fill" data-jelly="controller" data-size="1"></div>
+    <p class="jhint" id="jhint">Pull it hard and a bug comes off.</p>
+  </div>
+  <div class="hero-in">
+    <p class="role">Software QA engineer, game testing and LiveOps</p>
+    <h1 class="title" aria-label="Jibin Jose"><span class="line"><span class="split">Jibin</span></span><span class="line"><span class="split">Jose</span></span></h1>
+    <div class="hero-foot">
+      <div class="hero-play">
+        <p class="hero-lede">Four years testing live mobile games on Android and iOS. Quality Analyst at SuperGaming on Indus Battle Royale, now Prime Rush. Before that, Test Engineer at GlobalStep on Merge Dragons!</p>
+        <form class="jform" id="jform" autocomplete="off">
+          <label for="jword">Give me a</label>
+          <input id="jword" name="w" type="text" maxlength="40" placeholder="battle royale" enterkeyhint="go" spellcheck="false">
+          <button class="bigbtn sm" type="submit">Test it</button>
+        </form>
+        <p class="jplan" id="jplan" aria-live="polite">Type any kind of game, or <button class="ul linkbtn" type="button" id="jnext">try one</button>, and see what I'd test.</p>
+      </div>
+      <div class="hero-btns">
+        <a class="bigbtn" href="#games">See the games</a>
+        <a class="ghostbtn" href="Jibin-Jose-Resume.pdf" download="Jibin-Jose-Resume.pdf">Download resume <span class="dl" aria-hidden="true">↓</span></a>
+      </div>
     </div>
-    <p class="hint">Move through my name. Scroll to fly.</p>
   </div>
 </section>
 
-<section class="st" id="about" data-st="about">
-  <div class="panel left">
-    <p class="tag">01 · What I do</p>
-    <h2>I break games so players don't.</h2>
-    <p>I test live games: events, seasons, offers and content updates, checked against design before release and re-checked after every fix. Every defect goes into JIRA with steps, logs and evidence, and stays there until it is verified.</p>
-    <dl class="stats">
-      <div><dt>4+</dt><dd>years in game QA</dd></div>
-      <div><dt>8</dt><dd>testers led and mentored at GlobalStep</dd></div>
-      <div><dt>2</dt><dd>platforms, Android and iOS</dd></div>
-      <div><dt>3</dt><dd>side projects built with AI-assisted development</dd></div>
-    </dl>
+<!-- ABOUT -->
+<section class="scene about" id="about" data-theme="ember">
+  <div class="scene-in">
+    <div class="copy">
+      <p class="bubble">What I do all day</p>
+      <p class="reveal-words">I test live games: events, seasons, offers and content updates, checked against design before release and re-checked after every fix. Every defect goes into JIRA with steps, logs and evidence, and stays there until it is verified.</p>
+      <dl class="stats">
+        <div><dt><span class="count" data-to="4">4</span>+</dt><dd>years in game QA</dd></div>
+        <div><dt><span class="count" data-to="8">8</span></dt><dd>testers led and mentored at GlobalStep</dd></div>
+        <div><dt><span class="count" data-to="2">2</span></dt><dd>platforms, Android and iOS</dd></div>
+        <div><dt><span class="count" data-to="3">3</span></dt><dd>side projects built with AI-assisted development</dd></div>
+      </dl>
+    </div>
+    <div class="anchor" data-jelly="star" data-size=".85"></div>
   </div>
 </section>
 
+<!-- GAMES -->
 <div id="games">
-  <section class="st" data-st="indus">
-    <div class="panel left">
-      <p class="tag">02 · Games I've tested</p>
-      <h2>Indus Battle Royale <span>now Prime Rush</span></h2>
-      <p class="meta">SuperGaming · Quality Analyst · 2024 to now</p>
-      <p>A battle royale for mobile made in India. Functional, regression, performance, compatibility and release testing across builds on Android and iOS, and verification of live events, seasons and offers.</p>
-      <div class="chips">
-        <button class="chip" type="button" data-yt="OZAJ_zAEZZw" data-title="Indus Battle Royale, official trailer">Official trailer</button>
-        <button class="chip" type="button" data-yt="SEpQK_WnWtU" data-title="Indus Battle Royale, closed beta trailer">Closed beta trailer</button>
-        <button class="chip" type="button" data-yt="Op5KreKoLmY" data-title="Prime Rush, launch trailer">Prime Rush launch trailer</button>
-        <button class="chip" type="button" data-yt="N16iyirJxvk" data-title="Mr India in Indus, April Fools character reveal">April Fools video, hosted by me</button>
+  <section class="scene" data-theme="indus">
+    <div class="scene-in">
+      <div class="copy">
+        <h2><span class="split-lines">Games I've tested</span></h2>
+        <p class="bubble">SuperGaming · Quality Analyst · 2024 to now</p>
+        <h3>Indus Battle Royale <span>now Prime Rush</span></h3>
+        <p>A battle royale for mobile made in India. Functional, regression, performance, compatibility and release testing across builds on Android and iOS, and verification of live events, seasons and offers.</p>
+        <button class="media" type="button" data-yt="OZAJ_zAEZZw" data-title="Indus Battle Royale, official trailer" aria-label="Play the Indus Battle Royale official trailer"><picture><source type="image/avif" srcset="assets/games/OZAJ_zAEZZw-640.avif 640w, assets/games/OZAJ_zAEZZw-1280.avif 1280w" sizes="(max-width: 760px) 92vw, 46vw"><img src="assets/games/OZAJ_zAEZZw-1280.webp" srcset="assets/games/OZAJ_zAEZZw-640.webp 640w, assets/games/OZAJ_zAEZZw-1280.webp 1280w" sizes="(max-width: 760px) 92vw, 46vw" width="1280" height="720" alt="Indus Battle Royale key art" decoding="async" loading="lazy"></picture><span class="playbtn" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6 3.5l11 6.5-11 6.5z" fill="currentColor"/></svg></span></button>
+        <div class="witness" data-w="sarge"></div>
+        <div class="gbtns">
+          <button class="chip" type="button" data-yt="OZAJ_zAEZZw" data-title="Indus Battle Royale, official trailer">Official trailer</button>
+          <button class="chip" type="button" data-yt="SEpQK_WnWtU" data-title="Indus Battle Royale, closed beta trailer">Closed beta trailer</button>
+          <button class="chip" type="button" data-yt="Op5KreKoLmY" data-title="Prime Rush, launch trailer">Prime Rush launch trailer</button>
+          <button class="chip" type="button" data-yt="N16iyirJxvk" data-title="Mr India in Indus, April Fools character reveal">April Fools video, hosted by me</button>
+        </div>
       </div>
-      <img class="fallimg" src="assets/games/OZAJ_zAEZZw-640.webp" width="640" height="360" alt="Indus Battle Royale key art" loading="lazy" decoding="async">
+      <div class="anchor" data-jelly="controller" data-size=".8"></div>
     </div>
   </section>
-  <section class="st" data-st="dragons">
-    <div class="panel right">
-      <p class="meta">GlobalStep · Test Engineer · 2022 to 2024</p>
-      <h2>Merge Dragons!</h2>
-      <p>The merge puzzle game by Gram Games, now Zynga. Test plans, build validation, and testing of LiveOps content: events, seasons, offers and dynamic in-game configurations.</p>
-      <div class="chips"><button class="chip" type="button" data-yt="wL1-ypWBDBI" data-title="Merge Dragons!, trailer">Watch trailer</button></div>
-      <img class="fallimg" src="assets/games/wL1-ypWBDBI-640.webp" width="640" height="360" alt="Merge Dragons! key art" loading="lazy" decoding="async">
-    </div>
-  </section>
-  <section class="st" data-st="stumble">
-    <div class="panel left">
-      <p class="meta">GlobalStep · Test Engineer</p>
-      <h2>Stumble Guys</h2>
-      <p>The multiplayer party knockout game by Scopely. Gameplay and build testing at GlobalStep.</p>
-      <div class="chips"><button class="chip" type="button" data-yt="tlzbEjdZMmE" data-title="Stumble Guys, official trailer">Watch trailer</button></div>
-      <img class="fallimg" src="assets/games/tlzbEjdZMmE-640.webp" width="640" height="360" alt="Stumble Guys key art" loading="lazy" decoding="async">
-    </div>
-  </section>
-  <section class="st" data-st="sundial">
-    <div class="panel right">
-      <p class="meta">Side project · released on Android</p>
-      <h2>Sundial</h2>
-      <p>A daily logic puzzle game I made with the help of AI. I handled the testing myself: closed testing, functional, regression and device compatibility passes, then fixes for issues testers and players reported.</p>
-      <div class="chips">
-        <a class="chip" href="https://play.google.com/store/apps/details?id=in.getandora.sundial" target="_blank" rel="noopener">Google Play</a>
-        <a class="chip" href="https://sundial.getandora.in" target="_blank" rel="noopener">Website</a>
+
+  <section class="scene" data-theme="dragons">
+    <div class="scene-in flip">
+      <div class="copy">
+        <p class="bubble">GlobalStep · Test Engineer · 2022 to 2024</p>
+        <h3>Merge Dragons!</h3>
+        <p>The merge puzzle game by Gram Games, now Zynga. Test plans, build validation, and testing of LiveOps content: events, seasons, offers and dynamic in-game configurations.</p>
+        <button class="media" type="button" data-yt="wL1-ypWBDBI" data-title="Merge Dragons!, trailer" aria-label="Play the Merge Dragons! trailer"><picture><source type="image/avif" srcset="assets/games/wL1-ypWBDBI-640.avif 640w, assets/games/wL1-ypWBDBI-1280.avif 1280w" sizes="(max-width: 760px) 92vw, 46vw"><img src="assets/games/wL1-ypWBDBI-1280.webp" srcset="assets/games/wL1-ypWBDBI-640.webp 640w, assets/games/wL1-ypWBDBI-1280.webp 1280w" sizes="(max-width: 760px) 92vw, 46vw" width="1280" height="720" alt="Merge Dragons! key art" decoding="async" loading="lazy"></picture><span class="playbtn" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6 3.5l11 6.5-11 6.5z" fill="currentColor"/></svg></span></button>
+        <div class="witness" data-w="hatch"></div>
+        <div class="gbtns"><button class="chip" type="button" data-yt="wL1-ypWBDBI" data-title="Merge Dragons!, trailer">Watch trailer</button></div>
       </div>
+      <div class="anchor" data-jelly="egg" data-size=".8"></div>
     </div>
   </section>
+
+  <section class="scene" data-theme="stumble">
+    <div class="scene-in">
+      <div class="copy">
+        <p class="bubble">GlobalStep · Test Engineer</p>
+        <h3>Stumble Guys</h3>
+        <p>The multiplayer party knockout game by Scopely. Gameplay and build testing at GlobalStep.</p>
+        <button class="media" type="button" data-yt="tlzbEjdZMmE" data-title="Stumble Guys, official trailer" aria-label="Play the Stumble Guys official trailer"><picture><source type="image/avif" srcset="assets/games/tlzbEjdZMmE-640.avif 640w, assets/games/tlzbEjdZMmE-1280.avif 1280w" sizes="(max-width: 760px) 92vw, 46vw"><img src="assets/games/tlzbEjdZMmE-1280.webp" srcset="assets/games/tlzbEjdZMmE-640.webp 640w, assets/games/tlzbEjdZMmE-1280.webp 1280w" sizes="(max-width: 760px) 92vw, 46vw" width="1280" height="720" alt="Stumble Guys key art" decoding="async" loading="lazy"></picture><span class="playbtn" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6 3.5l11 6.5-11 6.5z" fill="currentColor"/></svg></span></button>
+        <div class="witness" data-w="bounce"></div>
+        <div class="gbtns"><button class="chip" type="button" data-yt="tlzbEjdZMmE" data-title="Stumble Guys, official trailer">Watch trailer</button></div>
+      </div>
+      <div class="anchor" data-jelly="crown" data-size=".8"></div>
+    </div>
+  </section>
+
+  <section class="scene" data-theme="sundial">
+    <div class="scene-in flip">
+      <div class="copy">
+        <p class="bubble">Side project · released on Android</p>
+        <h3>Sundial</h3>
+        <p>A daily logic puzzle game I made with the help of AI. I handled the testing myself: closed testing, functional, regression and device compatibility passes, then fixes for issues testers and players reported.</p>
+        <div class="media phones"><img loading="lazy" decoding="async" width="540" height="1110" src="assets/sundial/home.webp" alt="Sundial home screen"><img loading="lazy" decoding="async" width="540" height="1110" src="assets/sundial/map.webp" alt="Sundial level map"><img loading="lazy" decoding="async" width="540" height="1110" src="assets/sundial/league.webp" alt="Sundial weekly league"></div>
+        <div class="witness" data-w="sunny"></div>
+        <div class="gbtns">
+          <a class="chip" href="https://play.google.com/store/apps/details?id=in.getandora.sundial" target="_blank" rel="noopener">Google Play</a>
+          <a class="chip" href="https://sundial.getandora.in" target="_blank" rel="noopener">Website</a>
+        </div>
+      </div>
+      <div class="anchor" data-jelly="sun" data-size=".8"></div>
+    </div>
+  </section>
+  <p class="wnote scene-note">The jelly witnesses are my own characters and their stories are made up, inspired by the kind of bugs I chase. Game art and trailers belong to their studios.</p>
 </div>
 
+<!-- EXPERIENCE -->
 <div id="journey">
-  <section class="st" data-st="sg">
-    <div class="panel left wide">
-      <p class="tag">03 · Experience</p>
-      <p class="meta">Feb 2024 to present · Pune</p>
-      <h2>Quality Analyst <span>SuperGaming · Indus Battle Royale / Prime Rush</span></h2>
-      <ul class="list">
-        <li>Execute functional, regression, smoke, sanity, exploratory, performance, compatibility and release testing across multiple game builds on Android and iOS.</li>
-        <li>Develop and execute test cases and scenarios for gameplay mechanics, UI/UX, maps, content, LiveOps features and overall game stability.</li>
-        <li>Verify live game events, seasons, offers and content updates against design in the development environment before release, and re-verify fixes in subsequent builds.</li>
-        <li>Document, track and verify defects in JIRA until resolution, with detailed reproduction steps, logs and evidence.</li>
-        <li>Diagnose crashes, exceptions and runtime issues with Android Logcat and Firebase; capture memory and performance data with GameBench and Unity profiling tools.</li>
-        <li>Perform root cause analysis of recurring issues and run regression testing after fixes and feature updates.</li>
-        <li>Collaborate with engineering, design, art and QA teams; give QA input on feature quality, usability and testability in design reviews.</li>
-        <li>Reproduce and validate player-reported issues and maintain test documentation, results and QA records.</li>
-      </ul>
-      <figure class="cert">
-        <button class="cert-thumb" type="button" data-yt="N16iyirJxvk" data-title="Mr India in Indus, April Fools character reveal" aria-label="Play the Mr India April Fools video I hosted"><img src="assets/games/N16iyirJxvk-640.webp" width="640" height="360" alt="Jibin Jose in the Mr India in Indus video thumbnail" loading="lazy" decoding="async"></button>
-        <figcaption><span class="cert-k">On camera</span><b>Host, "Mr India in Indus"</b><span>SuperGaming's April Fools character reveal for a character that was never coming</span><button class="ul linkbtn" type="button" data-yt="N16iyirJxvk" data-title="Mr India in Indus, April Fools character reveal">Watch video</button></figcaption>
-      </figure>
+  <section class="scene job" data-theme="qa">
+    <div class="scene-in">
+      <div class="copy">
+        <h2><span class="split-lines">Experience</span></h2>
+        <p class="bubble">Feb 2024 to present · Pune</p>
+        <h3>Quality Analyst</h3>
+        <p class="jorg">SuperGaming <span>Indus Battle Royale / Prime Rush</span></p>
+        <ul>
+          <li>Execute functional, regression, smoke, sanity, exploratory, performance, compatibility and release testing across multiple game builds on Android and iOS.</li>
+          <li>Develop and execute test cases and scenarios for gameplay mechanics, UI/UX, maps, content, LiveOps features and overall game stability.</li>
+          <li>Verify live game events, seasons, offers and content updates against design in the development environment before release, and re-verify fixes in subsequent builds.</li>
+          <li>Document, track and verify defects in JIRA until resolution, with detailed reproduction steps, logs and evidence.</li>
+          <li>Diagnose crashes, exceptions and runtime issues with Android Logcat and Firebase; capture memory and performance data with GameBench and Unity profiling tools.</li>
+          <li>Perform root cause analysis of recurring issues and run regression testing after fixes and feature updates.</li>
+          <li>Collaborate with engineering, design, art and QA teams; give QA input on feature quality, usability and testability in design reviews.</li>
+          <li>Reproduce and validate player-reported issues and maintain test documentation, results and QA records.</li>
+        </ul>
+        <figure class="cert">
+          <button class="cert-thumb vid-thumb" type="button" data-yt="N16iyirJxvk" data-title="Mr India in Indus, April Fools character reveal" aria-label="Play the Mr India April Fools video I hosted"><img src="assets/games/N16iyirJxvk-640.webp" width="640" height="360" alt="Jibin Jose in the Mr India in Indus video thumbnail" loading="lazy" decoding="async"><span class="playbtn" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6 3.5l11 6.5-11 6.5z" fill="currentColor"/></svg></span></button>
+          <figcaption>
+            <span class="cert-k">On camera</span>
+            <b>Host, "Mr India in Indus"</b>
+            <span>SuperGaming's April Fools character reveal for a character that was never coming</span>
+            <span class="cert-links"><button class="ul" type="button" data-yt="N16iyirJxvk" data-title="Mr India in Indus, April Fools character reveal">Watch video</button></span>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="anchor" data-jelly="magnifier" data-size=".8"></div>
     </div>
   </section>
-  <section class="st" data-st="gs">
-    <div class="panel right wide">
-      <p class="meta">Apr 2022 to Feb 2024 · Pune</p>
-      <h2>Test Engineer <span>GlobalStep · Merge Dragons!</span></h2>
-      <ul class="list">
-        <li>Created and executed test plans, test cases, test scripts and use cases for game features and releases.</li>
-        <li>Performed functional, regression, exploratory, compatibility and build validation testing.</li>
-        <li>Led an 8-member testing team, assigning daily testing activities and ensuring adherence to QA processes and quality standards.</li>
-        <li>Reviewed junior testers' defect reports for accuracy, reproducibility, severity and clarity; mentored them on testing and bug reporting.</li>
-        <li>Tested LiveOps content including events, seasons, offers and dynamic in-game configurations.</li>
-        <li>Used JIRA and TestRail for test management, defect tracking, test execution and QA documentation.</li>
-        <li>Investigated issues with Android Logcat, 3uTools, GameBench, Charles Proxy, Nightswatch and EOS, giving detailed technical information to developers and clients.</li>
-        <li>Maintained test procedures, test results, defect databases and project documentation.</li>
-      </ul>
-      <figure class="cert">
-        <button class="cert-thumb" type="button" data-img="assets/certificates/globalstep-senior-tester.webp" data-title="Accelerated Senior Tester Program, certificate of completion, GlobalStep" aria-label="View the GlobalStep Accelerated Senior Tester Program certificate"><img src="assets/certificates/globalstep-senior-tester-640.webp" width="640" height="359" alt="" loading="lazy" decoding="async"></button>
-        <figcaption><span class="cert-k">Certification</span><b>Accelerated Senior Tester Program</b><span>GlobalStep, certificate of completion</span><span class="cert-links"><button class="ul linkbtn" type="button" data-img="assets/certificates/globalstep-senior-tester.webp" data-title="Accelerated Senior Tester Program, certificate of completion, GlobalStep">View certificate</button><a class="ul" href="assets/certificates/GlobalStep-Accelerated-Senior-Tester-Certificate.pdf" download>PDF</a></span></figcaption>
-      </figure>
+
+  <section class="scene job tall" data-theme="team">
+    <div class="scene-in flip">
+      <div class="copy">
+        <p class="bubble">Apr 2022 to Feb 2024 · Pune</p>
+        <h3>Test Engineer</h3>
+        <p class="jorg">GlobalStep <span>Merge Dragons!</span></p>
+        <p class="splitnote">Led a team of eight testers. Keep scrolling.</p>
+        <ul>
+          <li>Created and executed test plans, test cases, test scripts and use cases for game features and releases.</li>
+          <li>Performed functional, regression, exploratory, compatibility and build validation testing.</li>
+          <li>Led an 8-member testing team, assigning daily testing activities and ensuring adherence to QA processes and quality standards.</li>
+          <li>Reviewed junior testers' defect reports for accuracy, reproducibility, severity and clarity; mentored them on testing and bug reporting.</li>
+          <li>Tested LiveOps content including events, seasons, offers and dynamic in-game configurations.</li>
+          <li>Used JIRA and TestRail for test management, defect tracking, test execution and QA documentation.</li>
+          <li>Investigated issues with Android Logcat, 3uTools, GameBench, Charles Proxy, Nightswatch and EOS, giving detailed technical information to developers and clients.</li>
+          <li>Maintained test procedures, test results, defect databases and project documentation.</li>
+        </ul>
+        <figure class="cert">
+          <button class="cert-thumb" type="button" data-img="assets/certificates/globalstep-senior-tester.webp" data-title="Accelerated Senior Tester Program, certificate of completion, GlobalStep" aria-label="View the GlobalStep Accelerated Senior Tester Program certificate"><img src="assets/certificates/globalstep-senior-tester-640.webp" width="640" height="359" alt="" loading="lazy" decoding="async"></button>
+          <figcaption>
+            <span class="cert-k">Certification</span>
+            <b>Accelerated Senior Tester Program</b>
+            <span>GlobalStep, certificate of completion</span>
+            <span class="cert-links"><button class="ul" type="button" data-img="assets/certificates/globalstep-senior-tester.webp" data-title="Accelerated Senior Tester Program, certificate of completion, GlobalStep">View certificate</button><a class="ul" href="assets/certificates/GlobalStep-Accelerated-Senior-Tester-Certificate.pdf" download>PDF</a></span>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="anchor" data-jelly="blob" data-size=".8" data-split="8"></div>
     </div>
   </section>
-  <section class="st short" data-st="college">
-    <div class="panel left">
-      <p class="meta">Apr 2018 to Aug 2021 · Pune</p>
-      <h2>Bachelor of Computer Applications <span>Christ College</span></h2>
+
+  <section class="scene job short" data-theme="college">
+    <div class="scene-in">
+      <div class="copy">
+        <p class="bubble">Apr 2018 to Aug 2021 · Pune</p>
+        <h3>Bachelor of Computer Applications</h3>
+        <p class="jorg">Christ College</p>
+      </div>
+      <div class="anchor" data-jelly="cap" data-size=".8"></div>
     </div>
   </section>
 </div>
 
-<section class="st" id="toolkit" data-st="skills">
-  <div class="panel left">
-    <p class="tag">04 · Skills</p>
-    <h2>The toolkit.</h2>
-    <p class="hint">Shove the tiles around.</p>
-    <dl class="skills">
-      <div><dt>Game and LiveOps QA</dt><dd>Live game event verification, seasons, offers, content validation, configuration testing, post-release testing, release validation.</dd></div>
-      <div><dt>Test management</dt><dd>Test planning, test case design, test scripts, execution, defect lifecycle management, bug reporting, defect reproduction, root cause analysis, status reporting, QA documentation.</dd></div>
-      <div><dt>Platforms</dt><dd>Android, iOS, mobile devices, ADB.</dd></div>
-      <div><dt>Methodologies</dt><dd>Agile, SDLC, software test methodologies, cross-functional collaboration.</dd></div>
-      <div><dt>Tools</dt><dd>JIRA, TestRail, Android Logcat, Firebase, Charles Proxy, GameBench, Unity, Postman, ADB, Android Studio, GitHub, 3uTools, EOS, Nightswatch, Visual Studio.</dd></div>
-    </dl>
+<!-- SKILLS -->
+<section class="scene toolkit" id="toolkit" data-theme="flare">
+  <div class="scene-in flip">
+    <div class="copy">
+      <h2><span class="split-lines">Skills</span></h2>
+      <div class="tk-grid">
+        <div class="tkc"><h3>Game and LiveOps QA</h3><p>Live game event verification, seasons, offers, content validation, configuration testing, post-release testing, release validation.</p></div>
+        <div class="tkc"><h3>Test management</h3><p>Test planning, test case design, test scripts, execution, defect lifecycle management, bug reporting, defect reproduction, root cause analysis, status reporting, QA documentation.</p></div>
+        <div class="tkc"><h3>Platforms</h3><p>Android, iOS, mobile devices, ADB.</p></div>
+        <div class="tkc"><h3>Methodologies</h3><p>Agile, SDLC, software test methodologies, cross-functional collaboration.</p></div>
+      </div>
+    </div>
+    <div class="anchor" data-jelly="wrench" data-size=".8"></div>
+  </div>
+  <div class="bands">
+    <div class="marquee" data-dir="-1"><div class="mq"><span>JIRA</span><span>TestRail</span><span>Android Logcat</span><span>Firebase</span><span>Charles Proxy</span><span>GameBench</span><span>Unity</span><span>Postman</span><span>ADB</span><span>Android Studio</span><span>GitHub</span><span>3uTools</span><span>EOS</span><span>Nightswatch</span><span>Visual Studio</span></div></div>
+    <div class="marquee alt" data-dir="1"><div class="mq"><span>Functional</span><span>Regression</span><span>Exploratory</span><span>Smoke</span><span>Sanity</span><span>Compatibility</span><span>Performance</span><span>Release</span><span>End-to-end</span><span>Ad hoc</span></div></div>
   </div>
 </section>
 
+<!-- PROJECTS -->
 <div id="built">
-  <section class="st" data-st="andora">
-    <div class="panel left">
-      <p class="tag">05 · Projects</p>
-      <p class="meta">Android QA utility for Windows</p>
-      <h2>Andora</h2>
-      <p>Bulk APK installs across devices, Wireless ADB, a Logcat viewer, app manager, file browser, screen mirroring, recording and screenshots in one app. Built with AI-assisted development.</p>
-      <div class="tabs" role="tablist" aria-label="Andora screens">
-        <button role="tab" aria-selected="true" data-shot="device-info">Device info</button>
-        <button role="tab" aria-selected="false" data-shot="logcat-viewer">Logcat</button>
-        <button role="tab" aria-selected="false" data-shot="file-explorer">Files</button>
-        <button role="tab" aria-selected="false" data-shot="benchmark-view">Benchmark</button>
-        <button role="tab" aria-selected="false" data-shot="setup-guide">Setup</button>
+  <section class="scene project" data-theme="andora">
+    <div class="scene-in">
+      <div class="copy">
+        <h2><span class="split-lines">Projects</span></h2>
+        <p class="sub">Tools I built with AI-assisted development for problems I run into while testing.</p>
+        <p class="bubble">Android QA utility for Windows</p>
+        <h3>Andora</h3>
+        <p>Bulk APK installs across devices, Wireless ADB, a Logcat viewer, app manager, file browser, screen mirroring, recording and screenshots in one app.</p>
+        <div class="gbtns"><a class="chip" href="https://getandora.in" target="_blank" rel="noopener">getandora.in</a><a class="chip" href="https://apps.microsoft.com/detail/9PGD8Z4CBW91" target="_blank" rel="noopener">Microsoft Store</a></div>
       </div>
-      <img class="fallimg" id="aShot" src="assets/andora/device-info.webp" width="1600" height="1002" alt="Andora device info screen" loading="lazy" decoding="async">
-      <div class="chips"><a class="chip" href="https://getandora.in" target="_blank" rel="noopener">getandora.in</a><a class="chip" href="https://apps.microsoft.com/detail/9PGD8Z4CBW91" target="_blank" rel="noopener">Microsoft Store</a></div>
+      <div class="anchor" data-jelly="window" data-size=".75"></div>
+    </div>
+    <div class="tool">
+      <div class="win" aria-label="Andora app window">
+        <div class="win-bar"><img src="assets/andora/app-icon.webp" alt="" width="16" height="16"><b>Andora</b></div>
+        <div class="win-body">
+          <div class="win-side" role="tablist" aria-label="Andora screens">
+            <button role="tab" aria-selected="true" data-shot="device-info">Device info</button>
+            <button role="tab" aria-selected="false" data-shot="logcat-viewer">Logcat</button>
+            <button role="tab" aria-selected="false" data-shot="file-explorer">Files</button>
+            <button role="tab" aria-selected="false" data-shot="benchmark-view">Benchmark</button>
+            <button role="tab" aria-selected="false" data-shot="setup-guide">Setup</button>
+          </div>
+          <div class="win-main"><img id="aShot" loading="lazy" decoding="async" width="1600" height="1002" src="assets/andora/device-info.webp" alt="Andora device info screen"></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="st tall" data-st="l10n">
-    <div class="panel full">
-      <p class="meta">Try it right here</p>
-      <h2>Localization checker</h2>
-      <p>Checks localization data for missing translations, broken placeholders and markup, untranslated text, strings likely to overflow the UI, and spacing and punctuation slips. Open your own strings file (CSV or JSON) or click a translation to edit it; safe problems can be fixed in one click. Everything runs in your browser and nothing is uploaded.</p>
-      <p class="small-note">CSV: <code>key,source,de,fr</code> with a header row. JSON: <code>{"key": {"en": "…", "de": "…"}}</code>.</p>
+  <section class="scene project" data-theme="l10n">
+    <div class="scene-in flip">
+      <div class="copy">
+        <p class="bubble">Try it right here</p>
+        <h3>Localization checker</h3>
+        <p>Checks localization data for missing translations, broken placeholders and markup, untranslated text, strings likely to overflow the UI, and spacing and punctuation slips, before an update ships in several languages.</p>
+        <p class="bnote">Open your own strings file (CSV or JSON) or click a translation to edit it. Safe problems like spacing, swapped placeholders and unclosed tags can be fixed in one click; the rest are left for a translator. Everything runs in your browser and nothing is uploaded.</p>
+        <p class="bnote small-note">CSV: <code>key,source,de,fr</code> with a header row. JSON: <code>{"key": {"en": "…", "de": "…"}}</code>.</p>
+        <ul class="lchecks">
+          <li><b>Errors</b> missing text, broken placeholders, mismatched markup</li>
+          <li><b>Warnings</b> untranslated text, UI overflow risk, spacing, line breaks, punctuation</li>
+        </ul>
+      </div>
+      <div class="anchor" data-jelly="globe" data-size=".75"></div>
+    </div>
+    <div class="tool">
       <div class="l10n" id="lDrop">
         <div class="lx-bar"><b>l10n-check</b><span id="lName">sample-strings.csv</span></div>
         <div class="lx-tools">
@@ -239,25 +347,32 @@
   </section>
 </div>
 
-<section class="st contact" id="contact" data-st="contact">
-  <div class="panel center low">
-    <p class="tag">06 · Contact</p>
-    <h2 class="sr">Get in touch</h2>
-    <p class="lede">Open to game QA and LiveOps roles.</p>
-    <div class="btns">
-      <a class="bigbtn" id="copyMail" href="mailto:jibinjosejo29@gmail.com" data-mail="jibinjosejo29@gmail.com">jibinjosejo29@gmail.com</a>
-    </div>
-    <div class="clinks">
-      <a href="https://www.linkedin.com/in/jibin-jose-6256341b6" target="_blank" rel="noopener" class="ul">LinkedIn</a>
-      <a href="tel:+918600512034" class="ul">+91 86005 12034</a>
-      <a href="Jibin-Jose-Resume.pdf" download="Jibin-Jose-Resume.pdf" class="ul">Resume (PDF)</a>
-      <a href="assets/certificates/globalstep-senior-tester.webp" data-img="assets/certificates/globalstep-senior-tester.webp" data-title="Accelerated Senior Tester Program, certificate of completion, GlobalStep" class="ul">Certificate</a>
-    </div>
-    <p class="foot">© <span id="yr">2026</span> Jibin Jose, Pune · Game art and trailers belong to SuperGaming, Gram Games / Zynga and Scopely</p>
+<!-- CONTACT -->
+<section class="contact" id="contact" data-theme="night">
+  <h2 class="lets"><span class="split-lines">Get in touch</span></h2>
+  <p class="c-lede">Open to game QA and LiveOps roles.</p>
+  <div class="stage small">
+    <div class="bigword" id="bigword2" aria-hidden="true"><span>H</span><span>E</span><span>L</span><span>L</span><span>O</span></div>
+    <div class="anchor fill" data-jelly="envelope" data-size=".85"></div>
   </div>
+  <div class="c-row">
+    <a class="bigbtn" id="copyMail" href="mailto:jibinjosejo29@gmail.com" data-mail="jibinjosejo29@gmail.com">jibinjosejo29@gmail.com</a>
+  </div>
+  
+  <div class="c-links">
+    <a href="https://www.linkedin.com/in/jibin-jose-6256341b6" target="_blank" rel="noopener" class="ul">LinkedIn</a>
+    <a href="tel:+918600512034" class="ul">+91 86005 12034</a>
+    <a href="Jibin-Jose-Resume.pdf" download="Jibin-Jose-Resume.pdf" class="ul">Download resume (PDF)</a>
+    <a href="assets/certificates/globalstep-senior-tester.webp" data-img="assets/certificates/globalstep-senior-tester.webp" data-title="Accelerated Senior Tester Program, certificate of completion, GlobalStep" class="ul">Certificate</a>
+  </div>
+  <footer class="foot">
+    <span>© <span id="yr">2026</span> Jibin Jose, Pune</span>
+    <span>Game art and trailers belong to SuperGaming, Gram Games / Zynga and Scopely</span>
+  </footer>
 </section>
 </main>
 
+<!-- video modal -->
 <div class="modal" id="modal" hidden>
   <div class="m-bg" data-close></div>
   <div class="m-box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -266,11 +381,17 @@
     <div class="m-img" id="mImg" hidden><img id="mImgEl" alt=""></div>
   </div>
 </div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/main.js?v=70"></script>
-<script type="module" src="js/world.js?v=70"></script>
-<script src="js/analytics.js?v=70" defer></script>
+<script src="js/main.js?v=63"></script>
+<script src="js/jelly.js?v=63"></script>
+<script src="js/stage.js?v=63"></script>
+<script src="js/witness.js?v=63" defer></script>
+<script src="js/play.js?v=63"></script>
+<script src="js/analytics.js?v=63" defer></script>
 </body>
 </html>
