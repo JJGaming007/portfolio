@@ -2,7 +2,7 @@
 
 Personal career site: a static HTML, CSS and JavaScript page with GSAP, ScrollTrigger and Lenis for scroll animation. No build step.
 
-A glowing molten-glass object rides down the page. It is drawn live in WebGL (`js/jelly.js`, ray-marched shapes that blend into each other) and directed by `js/stage.js`:
+The page is a WebGL world (`js/world.js`, Three.js): scrolling flies a camera between stops, each one a piece of the career.
 
 - it turns into an object for each section (`data-jelly="controller"` and so on, on the empty `.anchor` elements);
 - each section's colour (`data-theme`) floods out from it as you scroll, and the accent colour of the page follows;

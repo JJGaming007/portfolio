@@ -1,12 +1,11 @@
 /* Offline support. Pages: network first, cached copy when offline. Files: cache first, refreshed in the background. */
-const VERSION = 'v62';
+const VERSION = 'v70';
 const CACHE = 'jj-' + VERSION;
 const CORE = [
-  '/', '/index.html', '/css/style.css?v=62', '/js/main.js?v=62', '/js/jelly.js?v=62', '/js/stage.js?v=62', '/js/play.js?v=62', '/manifest.webmanifest', '/icons/icon.svg',
+  '/', '/index.html', '/css/style.css?v=70', '/js/main.js?v=70', '/js/world.js?v=70', '/manifest.webmanifest', '/icons/icon.svg',
   '/assets/games/OZAJ_zAEZZw-1280.webp', '/assets/games/SEpQK_WnWtU-1280.webp', '/assets/games/PCM3T_C_7pQ-1280.webp',
   '/assets/games/wL1-ypWBDBI-1280.webp', '/assets/games/tlzbEjdZMmE-1280.webp',
-  'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js',
+  'https://unpkg.com/three@0.160.0/build/three.module.js',
   'https://unpkg.com/lenis@1.1.13/dist/lenis.min.js'
 ];
 const CACHEABLE = /^https:\/\/(cdnjs\.cloudflare\.com|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;

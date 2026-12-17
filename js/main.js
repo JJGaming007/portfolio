@@ -1,105 +1,44 @@
+/* Page logic: scrolling, panels, Andora tabs, the localization checker, trailer modal, email.
+   The 3D world lives in world.js; if WebGL can't start the page falls back to plain panels with images. */
 {
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const G=window.gsap,ST=window.ScrollTrigger;
-const anim=!!(G&&ST)&&!reduce;
-if(G&&ST)G.registerPlugin(ST);
+const root=document.documentElement;
 
 /* toast */
 const toastEl=$('#toast');let toastT;
 const toast=(h,ms=3200)=>{toastEl.innerHTML=h;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),ms)};
+window.toast=toast;
 
-/* split text into characters (only when it will be animated) */
-function splitChars(el){
-  const txt=el.textContent;el.setAttribute('aria-label',txt);
-  el.innerHTML=txt.split(' ').map(w=>`<span class="wd" aria-hidden="true">${[...w].map(c=>`<span class="ch">${esc(c)}</span>`).join('')}</span>`).join(' ');
-  return $$('.ch',el);
-}
-if(anim){
-  document.documentElement.classList.add('js');
-  $$('.split').forEach(splitChars);
-  $$('h2 .split-lines').forEach(el=>{const w=document.createElement('span');w.className='line';el.parentNode.insertBefore(w,el);w.appendChild(el);splitChars(el)});
-  const rw=$('.reveal-words');rw.innerHTML=rw.textContent.trim().split(/\s+/).map(w=>`<span class="w">${esc(w)}</span>`).join(' ');
-}
+/* WebGL check: no context, or the module never starts, means the plain layout */
+(()=>{let ok=false;try{const c=document.createElement('canvas');ok=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}
+  if(!ok){root.classList.add('no-webgl');return}
+  setTimeout(()=>{if(!window.__worldOK){root.classList.add('no-webgl');$('#loader')?.remove()}},9000);
+})();
 
-/* smooth scroll */
+/* smooth scrolling */
 let lenis=null;
-if(anim&&window.Lenis){
-  lenis=new Lenis({lerp:.1});window.lenis=lenis;
-  lenis.on('scroll',ST.update);
-  G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0);
+if(!reduce&&window.Lenis){
+  lenis=new Lenis({lerp:.09,wheelMultiplier:.9});window.lenis=lenis;
+  const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
 }
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
-  const id=a.getAttribute('href');const t=id==='#top'?document.body:$(id);if(!t)return;
+  const t=$(a.getAttribute('href'));if(!t)return;
   e.preventDefault();
-  if(lenis)lenis.scrollTo(id==='#top'?0:t,{duration:1.6});else (id==='#top'?scrollTo({top:0,behavior:'smooth'}):t.scrollIntoView({behavior:'smooth'}));
+  if(lenis)lenis.scrollTo(t,{duration:2.2});else t.scrollIntoView({behavior:reduce?'auto':'smooth'});
 }));
 $('#yr').textContent=new Date().getFullYear();
 
-/* nav background after the hero */
-const navEl=$('.nav');const navSolid=()=>navEl.classList.toggle('solid',scrollY>innerHeight*.8);addEventListener('scroll',navSolid,{passive:true});navSolid();
+/* panels slide in as their stop arrives */
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{rootMargin:'-12% 0px -12% 0px'});
+$$('.panel').forEach(p=>io.observe(p));
 
-/* hero key art: slow crossfade (kept with reduced motion: a fade, no zoom) */
-const arts=$$('.hero-art img');let ai=0;if(arts.length){arts[0].classList.add('on');
-setInterval(()=>{arts[ai].classList.remove('on');ai=(ai+1)%arts.length;arts[ai].classList.add('on')},6000);}
-
-/* nav: the pill under the link of the section you are in */
-const navLinks=$$('.links a'),ind=$('.links .ind');
-const navTargets=navLinks.map(a=>$(a.getAttribute('href')));
-let navOn=null;
-function navState(){
-  const mid=innerHeight*.5;let on=null;
-  navTargets.forEach((t,i)=>{if(!t)return;const r=t.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)on=navLinks[i]});
-  if(on===navOn)return;navOn=on;
-  navLinks.forEach(a=>a.toggleAttribute('aria-current',a===on));
-  if(!ind)return;
-  if(on){ind.style.left=on.offsetLeft+'px';ind.style.width=on.offsetWidth+'px';ind.style.opacity='1'}else ind.style.opacity='0';
-}
-addEventListener('scroll',navState,{passive:true});addEventListener('resize',()=>{navOn=null;navState()});navState();
-
-/* bubbles pop in when they come into view (and every time after) */
-if(anim&&'IntersectionObserver' in window){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle('in',e.isIntersecting);if(e.isIntersecting&&window.jellyKick)window.jellyKick(.08)}),{rootMargin:'-8% 0px -8% 0px'});
-  $$('.bubble').forEach(b=>io.observe(b));
-}
-
-if(anim){
-  /* intro */
-  G.timeline({delay:.1})
-    .from('.title .ch',{yPercent:115,duration:1.2,stagger:.05,ease:'expo.out'})
-    .from('.role,.hero-lede,.jform,.jplan,.hero-btns,.nav',{opacity:0,y:20,duration:.9,stagger:.07,ease:'power3.out'},'-=.8')
-    .from('.hero-art',{scale:1.12,duration:2.4,ease:'power2.out'},0);
-  G.to('.hero-in',{y:-100,opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom 25%',scrub:true}});
-  G.to('.hero-art',{yPercent:18,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
-
-  G.to('.reveal-words .w',{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:'.reveal-words',start:'top 80%',end:'bottom 45%',scrub:true}});
-  $$('.count').forEach(c=>{const o={v:0};c.textContent='0';ST.create({trigger:c,start:'top 90%',once:true,onEnter:()=>G.to(o,{v:+c.dataset.to,duration:1.6,ease:'power3.out',onUpdate:()=>c.textContent=Math.round(o.v)})})});
-  $$('h2 .split-lines').forEach(h=>G.from($$('.ch',h),{yPercent:110,duration:1,stagger:.03,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 88%'}}));
-
-  /* each block of a scene springs up as it comes in */
-  $$('.copy').forEach(c=>{const kids=[...c.children].filter(k=>!k.matches('h2,.bubble'));
-    G.from(kids,{y:50,opacity:0,duration:.9,stagger:.07,ease:'back.out(1.4)',clearProps:'transform,opacity',scrollTrigger:{trigger:c,start:'top 80%'}})});
-  $$('.tool,.stats div,.tkc').forEach(t=>G.from(t,{y:60,opacity:0,duration:1,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:t,start:'top 90%'}}));
-  $$('.contact .c-lede,.contact .c-row,.contact .c-links').forEach(t=>G.from(t,{y:40,opacity:0,duration:.9,ease:'back.out(1.6)',scrollTrigger:{trigger:t,start:'top 92%'}}));
-
-  const mqs=$$('.marquee').map(m=>{const inner=$('.mq',m);inner.innerHTML+=inner.innerHTML;const dir=+m.dataset.dir;
-    return G.fromTo(inner,{xPercent:dir<0?0:-50},{xPercent:dir<0?-50:0,duration:40,ease:'none',repeat:-1})});
-  /* scroll speeds up the bands; ignore bad readings (iOS can report the same timestamp twice, giving NaN) so they never freeze */
-  let vel=0;ST.create({onUpdate:s=>{const v=s.getVelocity()/300;if(Number.isFinite(v))vel=G.utils.clamp(-5,5,v)}});
-  /* hovering a band slows it right down so a pill can be read */
-  const hov=mqs.map(()=>({v:1}));
-  $$('.marquee').forEach((m,i)=>{m.addEventListener('pointerenter',()=>G.to(hov[i],{v:.12,duration:.4}));m.addEventListener('pointerleave',()=>G.to(hov[i],{v:1,duration:.6}))});
-  G.ticker.add(()=>{vel*=.92;if(!Number.isFinite(vel))vel=0;const k=1+Math.abs(vel);mqs.forEach((t,i)=>t.timeScale(k*hov[i].v))});
-
-  addEventListener('load',()=>ST.refresh());
-}
-
-/* andora tabs */
-const tabs=$$('.win-side button'),aShot=$('#aShot');
+/* Andora tabs drive the monitor in the world */
+const tabs=$$('[data-shot]'),aShot=$('#aShot');
 tabs.forEach((b,i)=>{
-  b.onclick=()=>{const go=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x===b));aShot.src=`assets/andora/${b.dataset.shot}.webp`;aShot.alt=`Andora ${b.textContent} screen`};const n=new Image();n.src=`assets/andora/${b.dataset.shot}.webp`;n.decode().catch(()=>{}).then(()=>document.startViewTransition&&!reduce?document.startViewTransition(go):go())};
+  b.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x===b));aShot.src=`assets/andora/${b.dataset.shot}.webp`;aShot.alt=`Andora ${b.textContent} screen`;window.world&&window.world.setShot(b.dataset.shot)};
   b.onkeydown=e=>{const d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();const n=tabs[(i+d+tabs.length)%tabs.length];n.focus();n.click()}};
 });
 
@@ -283,7 +222,7 @@ function openModal(yt,title,img){
   if(isImg){mYt.href=img;mYt.textContent='Open full size';mImgEl.src=img;mImgEl.alt=title;mVideo.innerHTML=''}
   else{mYt.href=`https://www.youtube.com/watch?v=${yt}`;mYt.textContent='Open on YouTube';
     mVideo.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>`}
-  if(anim)G.fromTo('.m-box',{y:40,opacity:0},{y:0,opacity:1,duration:.5,ease:'power3.out'});
+
   $('.m-x').focus();
 }
 function closeModal(){modal.hidden=true;mVideo.innerHTML='';mImgEl.removeAttribute('src');lenis&&lenis.start();document.body.style.overflow='';lastFocus&&lastFocus.focus()}
@@ -299,9 +238,6 @@ $('#copyMail').onclick=async e=>{
   const m=e.currentTarget.dataset.mail;
   try{await navigator.clipboard.writeText(m);toast('Email address copied')}catch(err){toast(`Copy is blocked here. The address is ${esc(m)}`,6000)}
 };
-
-/* warm the other Andora screens once the page is idle */
-(window.requestIdleCallback||setTimeout)(()=>tabs.forEach(b=>{const i=new Image();i.src=`assets/andora/${b.dataset.shot}.webp`}));
 
 /* offline support: only on the real site, not inside embeds */
 let top_=true;try{top_=window.top===window}catch(e){top_=false}
