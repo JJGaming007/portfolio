@@ -278,7 +278,7 @@ function openModal(yt,title,img){
 function closeModal(){modal.hidden=true;mVideo.innerHTML='';mImgEl.removeAttribute('src');lenis&&lenis.start();document.body.style.overflow='';lastFocus&&lastFocus.focus()}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]')){closeModal();return}
-  const t=e.target.closest('[data-yt],[data-img]');if(!t||t.closest('.modal'))return;
+  const t=e.target.closest('a[href],[data-yt],[data-img]');if(!t||!(t.dataset.yt||t.dataset.img)||t.closest('.modal'))return; /* plain links inside a trailer card still open */
   e.preventDefault();openModal(t.dataset.yt,t.dataset.title,t.dataset.img);
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});

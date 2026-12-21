@@ -107,7 +107,7 @@ p{margin:0}
   .reel{flex-direction:column;width:auto}
   .gcard{width:auto;grid-template-columns:1fr}
   .gmedia{min-height:0;aspect-ratio:16/9}
-  .plain .gmedia{aspect-ratio:4/3}
+  .plain .gmedia,.gmedia:has(.th-poster){aspect-ratio:4/3}
   .th-poster{padding:14px}
 }
 
